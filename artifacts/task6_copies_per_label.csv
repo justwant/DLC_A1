@@ -1,0 +1,17 @@
+,test_rows,with_copy_in_train,share_%
+BENIGN,340952.0,36152.0,10.6
+DoS Hulk,34573.0,8885.0,25.7
+PortScan,23947.0,13278.0,55.45
+DDoS,19235.0,2.0,0.01
+DoS GoldenEye,1549.0,4.0,0.26
+FTP-Patator,1186.0,337.0,28.41
+DoS slowloris,884.0,86.0,9.73
+SSH-Patator,855.0,402.0,47.02
+DoS Slowhttptest,796.0,46.0,5.78
+Bot,289.0,2.0,0.69
+Web Attack � Brute Force,231.0,6.0,2.6
+Web Attack � XSS,109.0,0.0,0.0
+Web Attack � Sql Injection,4.0,0.0,0.0
+Infiltration,1.0,0.0,0.0
+Heartbleed,1.0,0.0,0.0
+Total,424612.0,59200.0,13.94
