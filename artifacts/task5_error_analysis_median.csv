@@ -1,0 +1,12 @@
+,DoS Hulk: missed (median),DoS Hulk: detected (median),BENIGN (median)
+Flow Duration,402.0,8.630154e+07,58806.0
+Total Fwd Packets,2.0,6.0,2.0
+Total Backward Packets,0.0,6.0,2.0
+Total Length of Fwd Packets,0.0,354.0,74.0
+Total Length of Bwd Packets,0.0,11595.0,172.0
+Flow Bytes/s,0.0,124.54014,3755.632
+Flow IAT Mean,326.0,7.221201e+06,23397.0
+Init_Win_bytes_forward,274.0,251.0,60.0
+Init_Win_bytes_backward,0.0,235.0,0.0
+PSH Flag Count,0.0,0.0,0.0
+ACK Flag Count,1.0,1.0,0.0
