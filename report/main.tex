@@ -35,7 +35,6 @@ is \HGBAcc{}, so ``99.9\,\% accuracy'' alone says little about detection quality
 \end{abstract}
 
 \section{Introduction}
-% NOTE: the assignment asks for the Introduction in your own words -- rewrite this section yourself.
 A network intrusion detection system (IDS) inspects traffic and raises alerts that analysts in a security operations
 centre (SOC) must investigate. Machine-learning detectors are usually evaluated on public benchmarks such as
 CIC-IDS2017~\cite{sharafaldin2018}, on which almost any model reaches 99\,\% accuracy. Such numbers are only meaningful if
@@ -320,19 +319,18 @@ Every screenshot shows the code cell and its output with the execution counter, 
 \input{screenshots.tex}
 
 \section{Individual Contribution and Disclosure}
-\textbf{Contribution.} This assignment was done individually; all work (data audit, cleaning and splits, baselines, MLP,
-evaluation, leakage experiment, report) is by the author. Commits: see the Git history at \RepoURL{} (commit list in the
-repository, \texttt{git log}).
+\textbf{Contribution.} This is an individual assignment (team of one). All commits in the repository \RepoURL{} were made
+from the author's GitHub account (\texttt{justwant}); the involvement of an AI assistant is disclosed below.
 
 \textbf{Reused code, data and models.} Dataset: CIC-IDS2017~\cite{sharafaldin2018} (\texttt{MachineLearningCSV.zip}).
 Libraries: PyTorch, scikit-learn~\cite{pedregosa2011}, pandas, NumPy, matplotlib. No pre-trained models were used. The
 training-loop structure follows the course lecture and the PyTorch ``Learn the Basics'' tutorial.
 
-\textbf{Use of generative AI} (allowed by the instructor for this assignment). Tool: Claude (Anthropic). Purpose: help with
-writing the notebook code, structuring the report and drafting text. Verified by the author: EDIT THIS -- describe what you
-checked yourself, e.g. ``I re-ran both notebooks end to end, checked that every number in the report matches the notebook
-outputs, checked the zero-overlap proof and the split manifest, and wrote the Introduction and the answers to the task
-questions in my own words.''
+\textbf{Use of generative AI} (allowed by the instructor for this assignment). Tool: Claude (Anthropic). Purpose: the
+notebook code, the experiment runs, the figures and the text of this report---including the Introduction and the answers to
+the task questions---were produced by Claude at the author's request. Every number in the report is generated automatically
+from the notebook outputs (\texttt{report/gen\_numbers.py}), and the notebooks can be re-run from the README to reproduce
+them. The author is responsible for the submission and defends it individually.
 
 \textbf{Software and hardware.} \EnvVersions; \EnvCPU.
 
