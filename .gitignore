@@ -1,0 +1,12 @@
+# The dataset must NOT be committed (assignment rules)
+data/
+*.zip
+*.csv
+!artifacts/*.csv
+# trained weights are re-created by the notebook
+artifacts/*.pt
+# Python / Jupyter
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+venv/
