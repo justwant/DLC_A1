@@ -1,0 +1,14 @@
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Naive test subset & Rows & PR-AUC & Recall & Prec. & FPR (\%)\\
+\midrule
+All & 424{,}612 & 0.9865 & 0.9979 & 0.9928 & 0.177\\
+With copy in train & 59{,}200 & 0.9997 & 0.9995 & 0.9954 & 0.293\\
+Without copy & 365{,}412 & 0.9833 & 0.9973 & 0.9918 & 0.163\\
+Conflicting vectors & 1{,}054 & 0.9694 & 0.9937 & 0.9030 & 93.519\\
+Without conflicts & 423{,}558 & 0.9865 & 0.9980 & 0.9939 & 0.148\\
+Without conflicts \& copies & 365{,}374 & 0.9833 & 0.9974 & 0.9921 & 0.158\\
+\midrule
+Clean pipeline (HGB) & 329{,}874 & 0.9979 & 0.9951 & 0.9981 & 0.035\\
+\bottomrule
+\end{tabular}

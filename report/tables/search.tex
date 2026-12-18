@@ -1,0 +1,16 @@
+\begin{tabular}{@{}lr@{\hspace{1.2em}}lllr@{}}
+\toprule
+\multicolumn{2}{@{}c}{Logistic Regression} & \multicolumn{4}{c@{}}{HistGradientBoosting}\\
+\cmidrule(r){1-2}\cmidrule(l){3-6}
+$C$ & PR-AUC & lr & leaves & weight & PR-AUC\\
+\midrule
+0.001 & 0.9596 & 0.05 & 31 & none & 0.99989\\
+0.01 & 0.9690 & 0.05 & 31 & bal. & 0.99989\\
+0.1 & 0.9740 & 0.05 & 127 & none & 0.99989\\
+1 & 0.9761 & 0.05 & 127 & bal. & 0.99989\\
+10 & 0.9766 & 0.1 & 31 & none & 0.99989\\
+ &  & 0.1 & 31 & bal. & 0.99990\\
+ &  & 0.1 & 127 & none & 0.99988\\
+ &  & 0.1 & 127 & bal. & 0.99987\\
+\bottomrule
+\end{tabular}

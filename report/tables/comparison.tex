@@ -1,0 +1,10 @@
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+Model & PR-AUC & F1 & Prec. & Recall & FPR (\%) & ROC-AUC & Train (s) & Infer. (ms/10k)\\
+\midrule
+Logistic Regression & 0.9766 & 0.9351 & 0.9313 & 0.9389 & 1.249 & 0.9957 & 46 & 0.4\\
+HistGradientBoosting & 0.9979 & 0.9966 & 0.9981 & 0.9951 & 0.035 & 0.9998 & 57 & 54.1\\
+MLP (3 seeds) & 0.9997 & 0.9941 & 0.9952 & 0.9931 & 0.086 & 0.9999 & 311 & 17.4\\
+\quad $\pm$ std & 0.0001 & 0.0004 & 0.0015 & 0.0007 & 0.028 & 0.0000 & 89 & --\\
+\bottomrule
+\end{tabular}
