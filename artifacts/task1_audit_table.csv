@@ -1,0 +1,13 @@
+Finding,Count,Conclusion
+Rows / features,"2,830,743 rows, 78 features",Large tabular dataset; float32 needed to fit in RAM.
+Rows without a label,0,Empty rows (if any) are not flows and must be removed.
+Class balance,19.70 % attack,"Imbalanced: accuracy is misleading, use PR-AUC/recall/FPR."
+Exact duplicate rows,"331,200 (11.7 %)",Random split would test on rows seen in training -> remove BEFORE splitting.
+Conflicting duplicates,"719 vectors / 7,144 rows","Same input, different label: label noise; cannot be learned -> drop."
+NaN values,"1,358 in 1 column(s)",Must be imputed; imputer fitted on training data only.
+Infinity values,"4,376 in 2 column(s)",Division by zero in rate features -> treat as missing.
+Negative values,"1,444,427 rows in 13 column(s)",Physically impossible (or -1 = 'not observed' window) -> clip at 0 + flag.
+Constant columns,8,No information; removed by a train-fitted VarianceThreshold.
+Identical columns,"8 groups, 14 redundant columns",Exact copies (incl. Fwd Header Length.1) add no information -> drop before deduplication.
+Broken label strings,"3 labels, 2,180 rows",Encoding error in 'Web Attack – ...' -> repair the strings.
+Destination Port,feature present,Attack-specific ports allow a shortcut -> dropped.
