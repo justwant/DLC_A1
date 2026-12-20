@@ -30,7 +30,7 @@ before splitting, and built a 70/15/15 split whose independence we verify by has
 On this clean data we compared logistic regression, HistGradientBoosting and a PyTorch multilayer perceptron (MLP)
 under identical conditions. The MLP reached the highest test PR-AUC (\MLPPRAUC{} $\pm$ \MLPPRAUCStd{} over three seeds),
 but HistGradientBoosting gave the best operating point (F1 \HGBFOne{}, FPR \HGBFPR{}, i.e.\ \HGBAlarms{} false alarms per
-million benign flows) in a fifth of the MLP training time. All models miss about half of the Bot flows. Our best accuracy
+million benign flows) in a fifth of the MLP training time. Even the best models miss about half of the Bot flows. Our best accuracy
 is \HGBAcc{}, so ``99.9\,\% accuracy'' alone says little about detection quality.
 \end{abstract}
 
@@ -59,8 +59,9 @@ attack $=1$; the original label is kept for per-attack analysis. Attacks form \A
 Table~\ref{tab:audit} summarises the audit and Table~\ref{tab:perday} quantifies the findings per capture session;
 Fig.~\ref{fig:days} shows the class distribution per session. The main findings are:
 \begin{itemize}
-\item \textbf{Duplicates.} \DupRows{} rows (\DupShare) are exact copies (all features and label) of an earlier row,
-mostly in DoS~Hulk, PortScan and the brute-force attacks (Table~\ref{tab:splits}, ``Raw'' vs ``Clean'').
+\item \textbf{Duplicates.} \DupRows{} rows (\DupShare) are exact copies (all features and label) of an earlier row.
+Most of them are benign rows; relative to their size, PortScan, SSH-Patator, FTP-Patator and DoS~Hulk are the most
+duplicated families (25--45\,\% of their rows; Table~\ref{tab:splits}, ``Raw'' vs ``Clean'').
 \item \textbf{Conflicting labels.} \ConflictVecs{} feature vectors (\ConflictRows{} rows) occur with more than one label,
 typically \texttt{BENIGN} vs.\ DoS~Hulk or PortScan.
 \item \textbf{Invalid values.} \texttt{Flow Bytes/s} and \texttt{Flow Packets/s} contain \NanTotal{} NaN and \InfTotal{}
@@ -135,7 +136,9 @@ learns from the test set gives the model information about the test distribution
 \subsection{Baselines (Task 3)}
 Logistic regression (LR, class-weighted) and HistGradientBoosting (HGB, 200 iterations) use exactly the same splits and
 features. Hyper-parameters were selected by validation PR-AUC on a stratified subsample of 300{,}000 training rows; the
-final models were trained on the full training set (\NTrain{} rows). Table~\ref{tab:search} lists all values tried; the
+final models were trained on the full training set (\NTrain{} rows). The assignment expects about 1.75 million training
+rows; ours is smaller because \texttt{Destination Port} is dropped before deduplication, so flows that differed only in the
+port (mainly PortScan) became duplicates and were removed. Table~\ref{tab:search} lists all values tried; the
 selected settings are $C=\LRBestC$ for LR and learning rate \HGBBestLR, \HGBBestLeaves{} leaves, class weight
 \HGBBestCW{} for HGB. The HGB grid varies by only \HGBValRange{} in PR-AUC, i.e.\ the tree model is insensitive to these settings.
 
@@ -319,8 +322,15 @@ Every screenshot shows the code cell and its output with the execution counter, 
 \input{screenshots.tex}
 
 \section{Individual Contribution and Disclosure}
-\textbf{Contribution.} This is an individual assignment (team of one). All commits in the repository \RepoURL{} were made
-from the author's GitHub account (\texttt{justwant}); the involvement of an AI assistant is disclosed below.
+\textbf{Contribution.} This is an individual assignment (team of one). All commits in \RepoURL{} were made from the
+author's GitHub account (\texttt{justwant}); the involvement of an AI assistant is disclosed below. Commits:
+\texttt{44566f5} project setup (README, pinned requirements, \texttt{.gitignore});
+\texttt{d55f348} Tasks 1--2 (audit, cleaning, leakage-free split, overlap proof, manifest);
+\texttt{c90bc80} Task 3 (baselines and hyper-parameter search);
+\texttt{85494e0} Task 4 (MLP);
+\texttt{c2031dc} Task 5 (executed notebook, test evaluation, error analysis);
+\texttt{50b2168} Task 6 (leakage experiment);
+\texttt{290904d} and later: report.
 
 \textbf{Reused code, data and models.} Dataset: CIC-IDS2017~\cite{sharafaldin2018} (\texttt{MachineLearningCSV.zip}).
 Libraries: PyTorch, scikit-learn~\cite{pedregosa2011}, pandas, NumPy, matplotlib. No pre-trained models were used. The
