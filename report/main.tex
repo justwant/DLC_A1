@@ -80,9 +80,9 @@ SSH-Patator 22), so the port identifies the attack in this testbed.
 
 \textit{Most dangerous problem.} Of the seven problems found in the audit, the most dangerous are the duplicates
 (\DupRows{} rows, \DupShare). The code runs without errors and the results look excellent, so nobody looks for a problem;
-but with a random split, copies end up in both the training and the test set (Section~\ref{sec:leak}). \textit{Benign-only day.} Monday (\MonRows{} flows) was recorded before any attack
-was launched to capture normal network behaviour. It provides clean benign data that cannot be contaminated by attack
-traffic, which is useful to learn normal behaviour, to estimate the false-positive rate, and to train anomaly detectors.
+but with a random split, copies end up in both the training and the test set (Section~\ref{sec:leak}). \textit{Benign-only day.} There were no attacks on Monday (\MonRows{} flows) because the researchers wanted to record
+how the network works in its normal mode. This is important for checking a model: on these data we can see how many false
+alarms it produces, and we can teach it to recognise normal network behaviour.
 
 \begin{table}[t]
 \caption{Data audit of the raw CIC-IDS2017 data (Task 1)}\label{tab:audit}
@@ -121,15 +121,15 @@ training set only and then applied to validation and test (\FeatModel{} model in
 intersections train$\cap$val, train$\cap$test and val$\cap$test are all empty (0/0/0, Fig.~A6). The split manifest
 (\texttt{row\_id}, split) is in the repository.
 
-\textit{Why deduplicate before splitting?} If we split first, copies of a row can be placed in different splits, and
-removing duplicates inside each split does not remove those cross-split copies. \textit{Why columns first?} Rows that
-differ only in a removed column become duplicates only after the column is dropped. Dropping the port \emph{after}
-deduplication leaves such rows in different splits: here dropping the identical columns and the port created
-\ExtraDupsFromCols{} additional duplicates, and PortScan shrank from \PortScanRaw{} to \PortScanClean{} unique flows,
-because port-scan flows differ almost only in the port. \textit{Which steps learn from data?} The imputer (medians),
-the constant-column filter and the scaler (means, standard deviations) learn from data and are therefore fitted on
-training data only; column removal, label repair, Infinity$\to$NaN, clipping and $\log(1+x)$ are fixed rules. A step that
-learns from the test set gives the model information about the test distribution and biases the evaluation.
+\textit{Why deduplicate before splitting?} If the data are split first, identical records can end up in both train and
+test. The model then effectively sees the same data in both sets. Therefore duplicates are removed first, and only then
+are the data split. \textit{Why columns first?} Some rows differ only in one column, for example the port. After this
+column is removed, they become identical. If deduplication is done first, these duplicates remain. For example, the number
+of PortScan records fell from \PortScanRaw{} to \PortScanClean, because many flows differed only in the port (in total,
+removing the columns created \ExtraDupsFromCols{} additional duplicates). \textit{Which steps learn from data?} Median
+imputation, standardisation and the removal of constant columns require computations on the data, so they use only the
+training set. Removing unnecessary columns, repairing labels, clipping negative values and $\log(1+x)$ follow fixed rules.
+This matters so that the model receives no information from the test set during training.
 
 \begin{table}[t]
 \caption{Flows per label: raw, after cleaning, and per split}\label{tab:splits}
@@ -146,11 +146,11 @@ port (mainly PortScan) became duplicates and were removed. Table~\ref{tab:search
 selected settings are $C=\LRBestC$ for LR and learning rate \HGBBestLR, \HGBBestLeaves{} leaves, class weight
 \HGBBestCW{} for HGB. The HGB grid varies by only \HGBValRange{} in PR-AUC, i.e.\ the tree model is insensitive to these settings.
 
-\textit{What the baselines show.} LR tells us how much of the problem is linearly separable; HGB is a strong nonlinear
-tabular model. Without them, an MLP PR-AUC of 0.999 cannot be judged: it is only meaningful relative to what simpler
-and cheaper models achieve. Tree models do well on flow features because the features are heterogeneous, heavy-tailed
-and often informative through thresholds (e.g.\ ``window size is 29{,}200'', ``no backward packets''); trees split on
-such thresholds directly and need no scaling~\cite{raschka2022}.
+\textit{What the baselines show.} They are needed to compare the neural network with simpler algorithms. Logistic
+regression reaches a test PR-AUC of \LRPRAUC, and HGB is almost as good as the MLP (\HGBPRAUC{} vs.\ \MLPPRAUC). This means
+that the complex neural network gives only a small improvement. \textit{Why trees work well.} Trees suit network data
+because they find patterns through simple conditions, for example whether the number of packets is above a certain value.
+In addition, they need no normalisation, because they work well with numbers on different scales~\cite{raschka2022}.
 
 \begin{table}[t]
 \caption{Hyper-parameter search, validation PR-AUC (Task 3)}\label{tab:search}
@@ -163,11 +163,11 @@ The MLP has two hidden layers (256 and 128 units), ReLU, dropout 0.2 and one out
 wrote the training loop in PyTorch~\cite{paszke2019}: shuffled mini-batches of 1{,}024, Adam~\cite{kingma2015} with
 learning rate $10^{-3}$ and weight decay $10^{-5}$, at most 30 epochs, early stopping on validation PR-AUC with patience 5,
 restoring the best checkpoint. Class imbalance is handled by \texttt{BCEWithLogitsLoss} with
-$\texttt{pos\_weight}=n_\text{benign}/n_\text{attack}=\PosWeight$ computed from the training labels. It multiplies the loss
-of every attack example by this factor, so attacks and benign flows contribute equally to the total loss; unlike a
-weighted sampler, it uses every benign flow in every epoch. Early stopping uses validation data because the stopping
-epoch is a hyper-parameter: choosing it on the test set would tune the model to the test set and make the test score
-optimistic. Fig.~\ref{fig:curves} shows the learning curves for seeds 42, 43, 44 (best epochs \MLPBestEpochs).
+\texttt{pos\_weight}. There are about \PosWeight{} times more benign flows than attacks, so the model may choose the
+benign class more often. Setting $\texttt{pos\_weight}=\PosWeight$ makes the error of missing an attack \PosWeight{} times
+more expensive; the value is computed by dividing the number of benign flows by the number of attacks in the training set.
+Early stopping uses the validation set to control training and choose the moment to stop. If the test set were used, the
+model would adapt to the test data and the final evaluation would be unfair, so the test set is kept only for the final check. Fig.~\ref{fig:curves} shows the learning curves for seeds 42, 43, 44 (best epochs \MLPBestEpochs).
 Validation PR-AUC was \MLPValMean{} $\pm$ \MLPValStd{}; training took \MLPTrainMean{} $\pm$ \MLPTrainStd{}\,s per run
 and inference \MLPInfer\,ms per 10{,}000 flows (\EnvCPU).
 
@@ -223,14 +223,13 @@ Several false positives repeat one pattern on different days: about seven forwar
 \input{tables/perlabel.tex}
 \end{table}
 
-\textit{Why PR-AUC?} The test set is 85\,\% benign, so a detector that never alarms already has \MajorityAcc{} accuracy.
-Accuracy is dominated by the benign majority, while PR-AUC measures how precise the alerts are at every level of attack
-coverage and is not inflated by true negatives. \textit{False alarms.} With the test FPR, a SOC that sees one million benign
-flows per day would get about \HGBAlarms{} false alarms per day with HGB, \MLPAlarms{} ($\pm$\MLPAlarmsStd) with the MLP and
-\LRAlarms{} with LR. \textit{Seed variation.} Between seeds the MLP PR-AUC varies by only \MLPPRAUCStd{} (std), much less
-than the gap to HGB, so its ranking advantage is robust; but its false alarms range from \MLPAlarmsMin{} to \MLPAlarmsMax{}
-per million depending on the seed. A difference between models smaller than the seed variation should not be reported as an
-improvement.
+\textit{Why PR-AUC?} About 85\,\% of the test flows are benign. Even a model that always answers ``benign'' gets about
+\MajorityAcc{} accuracy but does not detect a single attack. PR-AUC suits this task better because it shows how well the
+model finds attacks. \textit{False alarms.} HGB has an FPR of \HGBFPR, i.e.\ about \HGBAlarms{} false alarms per million
+flows per day; for the MLP the figure is about \MLPAlarms{} and for logistic regression about \LRAlarms. This matters
+because an analyst has to check every alarm by hand. \textit{Seed variation.} The MLP PR-AUC barely changes between seeds
+($\pm$\MLPPRAUCStd), so the model gives stable results. But the number of false alarms ranges from \MLPAlarmsMin{} to
+\MLPAlarmsMax{} per million flows. This means that a small difference between models can simply be the result of chance.
 
 \section{Leakage Experiment}\label{sec:leak}
 The naive pipeline keeps all \FeatRaw{} columns (including the port), does not deduplicate, fits the imputer and scaler on
@@ -263,16 +262,15 @@ different class mix, which we did not isolate. Because the two test sets are dif
 numbers are not directly comparable; the clean measurement of leakage is the contrast \emph{within} the naive test set between
 rows with and without a copy in training.
 
-\textit{Which metric changed most?} Relative to the clean pipeline, the FPR (\FPRRatio$\times$ higher); part of these false
-alarms come from conflicting vectors that cannot be classified correctly. The only metric that improved is recall, because
-duplicated attack flows (PortScan, SSH-Patator, DoS~Hulk) are recognised from memory: on copied rows the naive recall is
-\NaiveCopyRec. \textit{Why must the naive numbers not be reported?} They measure memorisation
+\textit{Which metric changed most?} The FPR rose the most, about \FPRRatio{} times. This may be because identical records
+with different labels remained in the data. Recall increased slightly because the model recognises copied attacks better.
+On records with copies the result is almost perfect (PR-AUC \NaiveCopyPRAUC), and without them it is \NaiveNoCopyPRAUC.
+This points to data leakage. \textit{Why must the naive numbers not be reported?} They measure memorisation
 of copied rows and use a scaler that has seen the test set; the improved recall exists only for rows that the model has
-already seen, which a deployed IDS never gets. \textit{How can a reviewer detect such leakage?} Check whether the paper removes
-duplicates \emph{before} splitting and fits preprocessing on training data only; ask for the split manifest and count exact
-feature-vector matches between training and test; look for near-perfect recall on families that are known to be heavily
-duplicated (PortScan, SSH-Patator) and for identifier-like features such as ports; and re-evaluate on a deduplicated or
-time-based split---a large drop reveals leakage.
+already seen, which a deployed IDS never gets. \textit{How can a reviewer detect such leakage?} One should check whether duplicates were removed before the data were
+split and whether normalisation was computed on the training set only. It is also worth checking whether identical records
+exist in train and test. Almost perfect results should raise suspicion, for example on PortScan or when the port is among
+the features; re-evaluating on clean, deduplicated data shows whether the result drops.
 
 
 \section{Discussion and Limitations}
@@ -281,10 +279,9 @@ false alarms and more detected attacks, and it trains about five times faster (\
 faster at inference (\MLPInfer{} vs.\ \HGBInfer\,ms per 10{,}000 flows), but both are far below what a SOC needs, so this does
 not decide the choice. For a SOC with limited analyst capacity we would deploy HGB.
 
-\textit{Is the vendor's 99.9\,\% accuracy meaningful?} No. Our HGB also reaches \HGBAcc{} accuracy, yet it misses
-almost half of the Bot flows and still produces \HGBAlarms{} false alarms per million benign flows. Accuracy hides both,
-because benign traffic dominates. Without knowing whether duplicates were removed before splitting, how the threshold was
-chosen, and what the recall per attack family and the FPR are, the claim cannot be compared with anything.
+\textit{Is the vendor's 99.9\,\% accuracy meaningful?} Not really. Our model also reaches \HGBAcc{} accuracy, but it misses
+almost half of the Bot attacks and produces about \HGBAlarms{} false alarms per million flows. Accuracy does not show all the
+problems. It is also unknown how exactly the vendor processed the data and whether there was information leakage.
 
 \textit{Limitations.} (1) All results come from one testbed recorded in one week; a random split of the clean data still
 mixes flows of the same attack session into training and test, so generalisation to new attack campaigns or another network
@@ -341,10 +338,11 @@ Libraries: PyTorch, scikit-learn~\cite{pedregosa2011}, pandas, NumPy, matplotlib
 training-loop structure follows the course lecture and the PyTorch ``Learn the Basics'' tutorial.
 
 \textbf{Use of generative AI} (allowed by the instructor for this assignment). Tool: Claude (Anthropic). Purpose: the
-notebook code, the experiment runs, the figures and the text of this report---including the Introduction and the answers to
-the task questions---were produced by Claude at the author's request, with one exception: the answer to the first
-Task~1 question (``most dangerous problem'') was written by the author and only translated and language-edited by Claude,
-which added the duplicate count from the notebook. Every number in the report is generated automatically
+notebook code, the experiment runs, the figures and the text of this report---including the Introduction---were
+produced by Claude at the author's request. The answers to the task questions are the exception: they
+were written by the author in Russian, after Claude had explained the concepts and shown example answers; Claude
+translated them into English, inserted the numbers from the notebook outputs and completed the last sentence of the final
+answer, which was cut off. Every number in the report is generated automatically
 from the notebook outputs (\texttt{report/gen\_numbers.py}), and the notebooks can be re-run from the README to reproduce
 them. The author is responsible for the submission and defends it individually.
 
