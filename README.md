@@ -103,4 +103,4 @@ and the test set is scored once.
 ## 7. Use of AI tools
 
 The code in this repository was written with the help of an AI assistant (Claude, Anthropic), which the instructor allowed for this
-assignment. The disclosure (tool, purpose, what was verified by the author) is in Appendix B of the report.
+assignment. The disclosure (tool and purpose) is in Appendix B of the report.
