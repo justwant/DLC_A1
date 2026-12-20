@@ -78,9 +78,9 @@ SSH-Patator 22), so the port identifies the attack in this testbed.
 \item \textbf{Label encoding.} The three web-attack labels contain a broken character (``Web Attack \textbf{?} XSS'').
 \end{itemize}
 
-\textit{Most dangerous problem.} The duplicates: with a random split, copies land in training and test, so the model is
-rewarded for memorising rows it has already seen. Unlike NaN values, this error is silent---the code runs and the scores
-look excellent (Section~\ref{sec:leak}). \textit{Benign-only day.} Monday (\MonRows{} flows) was recorded before any attack
+\textit{Most dangerous problem.} Of the seven problems found in the audit, the most dangerous are the duplicates
+(\DupRows{} rows, \DupShare). The code runs without errors and the results look excellent, so nobody looks for a problem;
+but with a random split, copies end up in both the training and the test set (Section~\ref{sec:leak}). \textit{Benign-only day.} Monday (\MonRows{} flows) was recorded before any attack
 was launched to capture normal network behaviour. It provides clean benign data that cannot be contaminated by attack
 traffic, which is useful to learn normal behaviour, to estimate the false-positive rate, and to train anomaly detectors.
 
@@ -342,7 +342,9 @@ training-loop structure follows the course lecture and the PyTorch ``Learn the B
 
 \textbf{Use of generative AI} (allowed by the instructor for this assignment). Tool: Claude (Anthropic). Purpose: the
 notebook code, the experiment runs, the figures and the text of this report---including the Introduction and the answers to
-the task questions---were produced by Claude at the author's request. Every number in the report is generated automatically
+the task questions---were produced by Claude at the author's request, with one exception: the answer to the first
+Task~1 question (``most dangerous problem'') was written by the author and only translated and language-edited by Claude,
+which added the duplicate count from the notebook. Every number in the report is generated automatically
 from the notebook outputs (\texttt{report/gen\_numbers.py}), and the notebooks can be re-run from the README to reproduce
 them. The author is responsible for the submission and defends it individually.
 
